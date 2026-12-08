@@ -56,12 +56,8 @@ public final class JellyfinClient {
         c.setDoOutput(true);
 
         JSONObject body = new JSONObject();
-        try {
-            body.put("Username", user);
-            body.put("Pw", pass);
-        } catch (org.json.JSONException e) {
-            throw new IOException(e);
-        }
+        body.put("Username", user);
+        body.put("Pw", pass);
 
         try (OutputStream os = c.getOutputStream()) {
             os.write(body.toString().getBytes("UTF-8"));
@@ -148,11 +144,7 @@ public final class JellyfinClient {
         c.setDoOutput(true);
 
         JSONObject body = new JSONObject();
-        try {
-            body.put("Secret", secret);
-        } catch (org.json.JSONException e) {
-            throw new IOException(e);
-        }
+        body.put("Secret", secret);
 
         try (OutputStream os = c.getOutputStream()) {
             os.write(body.toString().getBytes("UTF-8"));
