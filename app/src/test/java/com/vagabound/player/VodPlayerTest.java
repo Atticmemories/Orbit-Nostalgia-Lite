@@ -1,11 +1,11 @@
-package com.vagabound.player
+package com.vagabound.player;
 
-import org.junit.Test
-import org.junit.Assert.*
+import org.junit.Test;
+import static org.junit.Assert.*;
 
-class VodPlayerTest {
+public class VodPlayerTest {
     @Test
-    fun testPlayerActivityExists() {
-        assertNotNull(VodPlayerActivity::class.java)
+    public void testPlayerActivityExists() {
+        assertNotNull(VodPlayerActivity.class);
     }
 }
