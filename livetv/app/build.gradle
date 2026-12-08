@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.daenyx.tv'
+    compileSdk 36
+    defaultConfig { applicationId 'org.daenyx.tv'; minSdk 24; targetSdk 28; versionCode 15; versionName '0.6.9'; testInstrumentationRunner 'org.daenyx.tv.FeedTestRunner' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    // Private Android 7 sideload app, not a Google Play release.
+    lint { disable 'ExpiredTargetSdkVersion' }
+}
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.9.2'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.9.2'
+    implementation 'androidx.media3:media3-ui:1.9.2'
+}
+
+
+
+

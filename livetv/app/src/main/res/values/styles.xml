@@ -1,0 +1,20 @@
+<resources>
+  <style name="Theme.Daenyx" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#000000</item>
+    <item name="android:colorAccent">#E8C75E</item>
+    <item name="android:textColorPrimary">#F7F4ED</item>
+    <item name="android:textColorSecondary">#B7BAC1</item>
+    <item name="android:alertDialogTheme">@style/Theme.Daenyx.Dialog</item>
+    <item name="android:windowFullscreen">true</item>
+  </style>
+  <style name="Theme.Daenyx.Dialog" parent="android:style/Theme.Material.Dialog.Alert">
+    <item name="android:windowBackground">@drawable/dialog_surface</item>
+    <item name="android:colorBackground">#17191F</item>
+    <item name="android:colorAccent">#E8C75E</item>
+    <item name="android:colorControlHighlight">#665B4C22</item>
+    <item name="android:textColorPrimary">#F7F4ED</item>
+    <item name="android:textColorSecondary">#B7BAC1</item>
+    <item name="android:backgroundDimAmount">0.72</item>
+    <item name="android:windowFullscreen">true</item>
+  </style>
+</resources>

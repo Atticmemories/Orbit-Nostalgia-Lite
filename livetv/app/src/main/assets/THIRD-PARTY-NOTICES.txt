@@ -1,0 +1,26 @@
+Daenyx Retro TV — third-party components
+
+This independent application uses AndroidX Media3 1.9.2 (ExoPlayer,
+HLS, UI, and supporting media modules), and AndroidX support libraries.
+Copyright The Android Open Source Project.
+https://github.com/androidx/media
+https://android.googlesource.com/platform/frameworks/support/
+
+Guava 33.3.1-android and failureaccess 1.0.2.
+Copyright Google LLC / the Guava authors.
+https://github.com/google/guava
+
+Kotlin standard library 2.0.20 and JetBrains annotations 13.0.
+Copyright JetBrains s.r.o. and Kotlin contributors.
+https://github.com/JetBrains/kotlin
+https://github.com/JetBrains/java-annotations
+
+These components are licensed under the Apache License, Version 2.0.
+A copy is included as LICENSE-APACHE-2.0.txt. The resolved dependency
+tree is retained in the project diagnostics/dependencies.txt.
+
+Channel names, artwork, programmes and streams are fetched from the
+user-configured server. They are not bundled media supplied by this app.
+This client is not affiliated with, endorsed by, or a modified build of
+NostalgiaTV, CVTE or Daenyx. The original OEM launcher is not included
+in the client APK or the source archive.
