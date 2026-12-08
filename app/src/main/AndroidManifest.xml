@@ -25,9 +25,12 @@
             </intent-filter>
         </activity>
 
+        <activity android:name="com.vagabound.ui.HomeActivity" android:exported="false" android:screenOrientation="landscape"/>
         <activity android:name="com.vagabound.ui.BrowseActivity" android:exported="false" android:screenOrientation="landscape"/>
         <activity android:name="com.vagabound.ui.SearchActivity" android:exported="false" android:screenOrientation="landscape"/>
         <activity android:name="com.vagabound.ui.SettingsActivity" android:exported="false" android:screenOrientation="landscape"/>
+        <activity android:name="com.vagabound.ui.MyListActivity" android:exported="false" android:screenOrientation="landscape"/>
+        <activity android:name="com.vagabound.ui.DetailActivity" android:exported="false" android:screenOrientation="landscape"/>
 
     </application>
 </manifest>
