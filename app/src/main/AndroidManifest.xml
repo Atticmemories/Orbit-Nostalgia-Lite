@@ -5,11 +5,11 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-feature
-        android:name="android.software.leanback"
-        android:required="true" />
-    <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
+
+    <!-- android.software.leanback and the LEANBACK_LAUNCHER activity are declared
+         together with MainActivity in the UI shell task; lint requires the pair. -->
 
     <application
         android:allowBackup="false"
