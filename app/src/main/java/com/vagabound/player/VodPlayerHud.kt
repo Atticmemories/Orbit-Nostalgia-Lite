@@ -22,7 +22,7 @@ class VodPlayerHud @JvmOverloads constructor(
 
     private val playPauseBtn: Button
     private val titleView: TextView
-    private var isPlaying = true
+    private var isPlayingState = true
 
     var listener: Listener? = null
 
@@ -62,8 +62,8 @@ class VodPlayerHud @JvmOverloads constructor(
         playPauseBtn = Button(context).apply {
             text = "Pause"
             setOnClickListener {
-                isPlaying = !isPlaying
-                text = if (isPlaying) "Pause" else "Play"
+                isPlayingState = !isPlayingState
+                text = if (isPlayingState) "Pause" else "Play"
                 actions?.togglePlayPause()
                 listener?.onPlayPauseClicked()
             }
@@ -95,11 +95,11 @@ class VodPlayerHud @JvmOverloads constructor(
     }
 
     fun updatePlayState(playing: Boolean) {
-        isPlaying = playing
+        isPlayingState = playing
         playPauseBtn.text = if (playing) "Pause" else "Play"
     }
 
-    fun setPlaying(playing: Boolean) {
+    fun changePlayState(playing: Boolean) {
         updatePlayState(playing)
     }
 
@@ -107,7 +107,5 @@ class VodPlayerHud @JvmOverloads constructor(
         titleView.text = title
     }
 
-    fun setProgress(currentMs: Long, totalMs: Long) {
-        // no-op or update if progress bar added
-    }
+    fun setProgress(currentMs: Long, totalMs: Long) {}
 }
