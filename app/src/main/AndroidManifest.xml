@@ -33,6 +33,7 @@
         <activity android:name="com.vagabound.ui.SettingsActivity" android:exported="false" android:screenOrientation="landscape"/>
         <activity android:name="com.vagabound.ui.MyListActivity" android:exported="false" android:screenOrientation="landscape"/>
         <activity android:name="com.vagabound.ui.DetailActivity" android:exported="false" android:screenOrientation="landscape"/>
+        <activity android:name="com.vagabound.player.VodPlayerActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|orientation|screenSize"/>
 
     </application>
 </manifest>

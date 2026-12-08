@@ -87,7 +87,7 @@ class VodPlayerActivity : AppCompatActivity(), IVLCVout.Callback, VodPlayerHud.L
                 it.play()
                 isPlaying = true
             }
-            hud.setPlaying(isPlaying)
+            hud.updatePlayState(isPlaying)
         }
     }
 
