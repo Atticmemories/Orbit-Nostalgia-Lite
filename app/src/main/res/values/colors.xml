@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="noire_bg">#0E0E0F</color>
+    <color name="noire_surface">#161618</color>
+    <color name="noire_card">#1E1E22</color>
+    <color name="noire_amber">#F59E0B</color>
+    <color name="noire_white">#F4F4F5</color>
+    <color name="noire_muted">#8590A6</color>
+    <color name="noire_border">#2A2A2E</color>
+</resources>
