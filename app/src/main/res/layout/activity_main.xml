@@ -21,7 +21,7 @@
             android:textColor="@color/noire_amber"
             android:textStyle="bold"
             android:textSize="14sp"
-            android:layout_marginBottom="32dp"/>
+            android:layout_marginBottom="24dp"/>
 
         <Button
             android:id="@+id/btnHome"
@@ -31,7 +31,7 @@
             android:textColor="@color/noire_white"
             android:backgroundTint="@color/noire_card"
             android:textSize="12sp"
-            android:layout_marginBottom="8dp"/>
+            android:layout_marginBottom="6dp"/>
 
         <Button
             android:id="@+id/btnBrowse"
@@ -41,7 +41,7 @@
             android:textColor="@color/noire_white"
             android:backgroundTint="@color/noire_card"
             android:textSize="12sp"
-            android:layout_marginBottom="8dp"/>
+            android:layout_marginBottom="6dp"/>
 
         <Button
             android:id="@+id/btnLiveTv"
@@ -51,7 +51,17 @@
             android:textColor="@color/noire_amber"
             android:backgroundTint="@color/noire_card"
             android:textSize="12sp"
-            android:layout_marginBottom="8dp"/>
+            android:layout_marginBottom="6dp"/>
+
+        <Button
+            android:id="@+id/btnMyList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="My List"
+            android:textColor="@color/noire_white"
+            android:backgroundTint="@color/noire_card"
+            android:textSize="12sp"
+            android:layout_marginBottom="6dp"/>
 
         <Button
             android:id="@+id/btnSearch"
@@ -61,7 +71,7 @@
             android:textColor="@color/noire_white"
             android:backgroundTint="@color/noire_card"
             android:textSize="12sp"
-            android:layout_marginBottom="8dp"/>
+            android:layout_marginBottom="6dp"/>
 
         <Button
             android:id="@+id/btnSettings"
