@@ -5,10 +5,7 @@ import okhttp3.mockwebserver.MockWebServer;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-
 import java.util.Arrays;
-import java.util.Collections;
-
 import static org.junit.Assert.*;
 
 public class JellyfinClientAuthTest {
@@ -26,36 +23,47 @@ public class JellyfinClientAuthTest {
     }
 
     @Test
+    public void testBaseUrlNormalization() {
+        assertEquals("http://192.168.1.15:8096", JellyfinClient.normalize("http://192.168.1.15:8096/"));
+        assertEquals("http://192.168.1.15:8096", JellyfinClient.normalize("http://192.168.1.15:8096///"));
+    }
+
+    @Test
     public void testAuthenticateSuccess() throws Exception {
-        server.enqueue(new MockResponse().setBody("{\"AccessToken\":\"tok123\",\"User\":{\"Id\":\"usr1\"}}").setResponseCode(200));
+        server.enqueue(new MockResponse().setBody("{\"AccessToken\":\"tok123\",\"ServerId\":\"srv99\",\"User\":{\"Id\":\"usr1\"}}").setResponseCode(200));
         String url = server.url("/").toString();
         JellyfinClient.AuthResult res = JellyfinClient.authenticate(url, "Ananta", "9874", "dev1");
         assertEquals("tok123", res.accessToken);
+        assertEquals("srv99", res.serverId);
         assertEquals("usr1", res.userId);
     }
 
     @Test
-    public void testProbeServerSuccess() throws Exception {
-        server.enqueue(new MockResponse().setBody("{\"ServerName\":\"Jellyfin\"}").setResponseCode(200));
+    public void testProbeServer() throws Exception {
+        server.enqueue(new MockResponse().setResponseCode(200));
         String url = server.url("/").toString();
-        String active = JellyfinClient.probeServer(Arrays.asList("http://invalid-address:8096", url));
-        assertNotNull(active);
-        assertTrue(active.startsWith("http://"));
+        String found = JellyfinClient.probeServer(Arrays.asList("http://bad-ip:8096", url));
+        assertEquals(JellyfinClient.normalize(url), found);
     }
 
     @Test
-    public void testQuickConnectFlow() throws Exception {
-        // Initiate response
-        server.enqueue(new MockResponse().setBody("{\"Secret\":\"sec999\",\"Code\":\"1234\"}").setResponseCode(200));
-        // Poll response
-        server.enqueue(new MockResponse().setBody("{\"Authenticated\":true,\"AccessToken\":\"tokQC\",\"User\":{\"Id\":\"usrQC\"}}").setResponseCode(200));
-
+    public void testQuickConnectInit() throws Exception {
+        server.enqueue(new MockResponse().setBody("{\"Authenticated\":false,\"Secret\":\"sec123\",\"Code\":\"482910\"}").setResponseCode(200));
         String url = server.url("/").toString();
-        JellyfinClient.QuickConnectInit init = JellyfinClient.initQuickConnect(url);
-        assertEquals("sec999", init.secret);
-        assertEquals("1234", init.code);
+        JellyfinClient.QuickConnectResult qc = JellyfinClient.initQuickConnect(url, "dev1");
+        assertFalse(qc.authenticated);
+        assertEquals("sec123", qc.secret);
+        assertEquals("482910", qc.code);
+    }
 
-        boolean authed = JellyfinClient.pollQuickConnect(url, init.secret);
-        assertTrue(authed);
+    @Test
+    public void testQuickConnectPollAndExchange() throws Exception {
+        server.enqueue(new MockResponse().setBody("{\"Authenticated\":true,\"Secret\":\"sec123\",\"Code\":\"482910\"}").setResponseCode(200));
+        server.enqueue(new MockResponse().setBody("{\"AccessToken\":\"tokQC\",\"ServerId\":\"srv99\",\"User\":{\"Id\":\"usr1\"}}").setResponseCode(200));
+        String url = server.url("/").toString();
+        JellyfinClient.QuickConnectResult poll = JellyfinClient.pollQuickConnect(url, "sec123");
+        assertTrue(poll.authenticated);
+        JellyfinClient.AuthResult auth = JellyfinClient.authenticateWithQuickConnect(url, "sec123", "dev1");
+        assertEquals("tokQC", auth.accessToken);
     }
 }

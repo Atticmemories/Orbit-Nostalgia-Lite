@@ -12,7 +12,8 @@ public final class JellyfinClient {
         public String serverId;
     }
 
-    public static final class QuickConnectInit {
+    public static final class QuickConnectResult {
+        public boolean authenticated;
         public String secret;
         public String code;
     }
@@ -52,12 +53,15 @@ public final class JellyfinClient {
         c.setReadTimeout(15000);
         c.setRequestProperty("Content-Type", "application/json");
         c.setRequestProperty("Authorization", headers(deviceId));
-        c.setDoOutput = true; // wait, setDoOutput(true)
         c.setDoOutput(true);
 
         JSONObject body = new JSONObject();
-        body.put("Username", user);
-        body.put("Pw", pass);
+        try {
+            body.put("Username", user);
+            body.put("Pw", pass);
+        } catch (org.json.JSONException e) {
+            throw new IOException(e);
+        }
 
         try (OutputStream os = c.getOutputStream()) {
             os.write(body.toString().getBytes("UTF-8"));
@@ -81,13 +85,13 @@ public final class JellyfinClient {
         return res;
     }
 
-    public static QuickConnectInit initQuickConnect(String base) throws Exception {
+    public static QuickConnectResult initQuickConnect(String base, String deviceId) throws Exception {
         base = normalize(base);
         HttpURLConnection c = (HttpURLConnection) new URL(base + "/QuickConnect/Initiate").openConnection();
         c.setRequestMethod("POST");
         c.setConnectTimeout(8000);
         c.setReadTimeout(15000);
-        c.setRequestProperty("Authorization", headers("vagabound-qc"));
+        c.setRequestProperty("Authorization", headers(deviceId));
         c.setDoOutput(true);
 
         int code = c.getResponseCode();
@@ -100,20 +104,25 @@ public final class JellyfinClient {
         r.close();
 
         JSONObject json = new JSONObject(sb.toString());
-        QuickConnectInit init = new QuickConnectInit();
-        init.secret = json.optString("Secret");
-        init.code = json.optString("Code");
-        return init;
+        QuickConnectResult res = new QuickConnectResult();
+        res.authenticated = json.optBoolean("Authenticated", false);
+        res.secret = json.optString("Secret");
+        res.code = json.optString("Code");
+        return res;
     }
 
-    public static boolean pollQuickConnect(String base, String secret) throws Exception {
+    public static QuickConnectResult pollQuickConnect(String base, String secret) throws Exception {
         base = normalize(base);
         HttpURLConnection c = (HttpURLConnection) new URL(base + "/QuickConnect/Connect?secret=" + URLEncoder.encode(secret, "UTF-8")).openConnection();
         c.setRequestMethod("GET");
         c.setConnectTimeout(5000);
         c.setReadTimeout(5000);
 
-        if (c.getResponseCode() != 200) return false;
+        if (c.getResponseCode() != 200) {
+            QuickConnectResult r = new QuickConnectResult();
+            r.authenticated = false;
+            return r;
+        }
         BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
         StringBuilder sb = new StringBuilder();
         String line;
@@ -121,6 +130,49 @@ public final class JellyfinClient {
         r.close();
 
         JSONObject json = new JSONObject(sb.toString());
-        return json.optBoolean("Authenticated", false);
+        QuickConnectResult res = new QuickConnectResult();
+        res.authenticated = json.optBoolean("Authenticated", false);
+        res.secret = json.optString("Secret");
+        res.code = json.optString("Code");
+        return res;
+    }
+
+    public static AuthResult authenticateWithQuickConnect(String base, String secret, String deviceId) throws Exception {
+        base = normalize(base);
+        HttpURLConnection c = (HttpURLConnection) new URL(base + "/Users/AuthenticateWithQuickConnect").openConnection();
+        c.setRequestMethod("POST");
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(15000);
+        c.setRequestProperty("Content-Type", "application/json");
+        c.setRequestProperty("Authorization", headers(deviceId));
+        c.setDoOutput(true);
+
+        JSONObject body = new JSONObject();
+        try {
+            body.put("Secret", secret);
+        } catch (org.json.JSONException e) {
+            throw new IOException(e);
+        }
+
+        try (OutputStream os = c.getOutputStream()) {
+            os.write(body.toString().getBytes("UTF-8"));
+        }
+
+        int code = c.getResponseCode();
+        if (code != 200) throw new IOException("QC Auth failed HTTP " + code);
+
+        BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = r.readLine()) != null) sb.append(line);
+        r.close();
+
+        JSONObject json = new JSONObject(sb.toString());
+        AuthResult res = new AuthResult();
+        res.accessToken = json.optString("AccessToken");
+        res.serverId = json.optString("ServerId");
+        JSONObject u = json.optJSONObject("User");
+        if (u != null) res.userId = u.optString("Id");
+        return res;
     }
 }
