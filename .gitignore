@@ -15,3 +15,8 @@ local.properties
 # Build artifacts
 *.apk
 *.aab
+
+# Personal / development artifacts — never commit or upload
+Vagabound-Source.zip
+*.zip
+screenshots/

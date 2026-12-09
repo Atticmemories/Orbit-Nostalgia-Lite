@@ -2,112 +2,178 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
-    android:background="@color/noire_bg">
+    android:background="@color/noire_bg_lowest"
+    android:orientation="horizontal">
 
-    <!-- Sidebar Rail -->
+    <!-- Persistent NOIRÉ Left Navigation Rail -->
     <LinearLayout
-        android:layout_width="120dp"
+        android:id="@+id/noireRailContainer"
+        android:layout_width="@dimen/noire_rail_width"
         android:layout_height="match_parent"
+        android:background="@color/noire_rail_bg"
         android:orientation="vertical"
-        android:background="@color/noire_surface"
-        android:padding="16dp"
-        android:gravity="center_horizontal">
+        android:paddingStart="24dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="28dp">
+
+        <!-- Editorial Serif Wordmark -->
+        <TextView
+            android:id="@+id/tvBrandWordmark"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:letterSpacing="0.06"
+            android:text="VAGABOUND"
+            android:textColor="@color/noire_brand_white"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <!-- Live Clock + Server Status (Stitch Top-Right Cluster adapted to Rail) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="26dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextClock
+                android:id="@+id/tcRailClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:textColor="@color/noire_on_surface"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvConnectionPill"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="● PROBING"
+                android:textColor="@color/noire_accent_amber"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Primary Navigation Items -->
+        <TextView
+            android:id="@+id/navHome"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_noire_rail_item"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center_vertical"
+            android:nextFocusRight="@+id/contentContainer"
+            android:paddingStart="18dp"
+            android:paddingEnd="16dp"
+            android:text="Home"
+            android:textColor="@color/noire_brand_white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="VAGABOUND"
-            android:textColor="@color/noire_amber"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="24dp"/>
-
-        <Button
-            android:id="@+id/btnHome"
+            android:id="@+id/navBrowse"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Home"
-            android:textColor="@color/noire_white"
-            android:backgroundTint="@color/noire_card"
-            android:textSize="12sp"
-            android:layout_marginBottom="6dp"/>
+            android:layout_height="44dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_noire_rail_item"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center_vertical"
+            android:nextFocusRight="@+id/contentContainer"
+            android:paddingStart="18dp"
+            android:paddingEnd="16dp"
+            android:text="Movies &amp; Series"
+            android:textColor="@color/noire_on_surface_variant"
+            android:textSize="15sp" />
 
-        <Button
-            android:id="@+id/btnBrowse"
+        <TextView
+            android:id="@+id/navLiveTv"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Movies"
-            android:textColor="@color/noire_white"
-            android:backgroundTint="@color/noire_card"
-            android:textSize="12sp"
-            android:layout_marginBottom="6dp"/>
-
-        <Button
-            android:id="@+id/btnLiveTv"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_noire_rail_item"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center_vertical"
+            android:nextFocusRight="@+id/contentContainer"
+            android:paddingStart="18dp"
+            android:paddingEnd="16dp"
             android:text="Live TV"
-            android:textColor="@color/noire_amber"
-            android:backgroundTint="@color/noire_card"
-            android:textSize="12sp"
-            android:layout_marginBottom="6dp"/>
+            android:textColor="@color/noire_on_surface_variant"
+            android:textSize="15sp" />
 
-        <Button
-            android:id="@+id/btnMyList"
+        <TextView
+            android:id="@+id/navMyList"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_noire_rail_item"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center_vertical"
+            android:nextFocusRight="@+id/contentContainer"
+            android:paddingStart="18dp"
+            android:paddingEnd="16dp"
             android:text="My List"
-            android:textColor="@color/noire_white"
-            android:backgroundTint="@color/noire_card"
-            android:textSize="12sp"
-            android:layout_marginBottom="6dp"/>
+            android:textColor="@color/noire_on_surface_variant"
+            android:textSize="15sp" />
 
-        <Button
-            android:id="@+id/btnSearch"
+        <TextView
+            android:id="@+id/navSearch"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_noire_rail_item"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center_vertical"
+            android:nextFocusRight="@+id/contentContainer"
+            android:paddingStart="18dp"
+            android:paddingEnd="16dp"
             android:text="Search"
-            android:textColor="@color/noire_white"
-            android:backgroundTint="@color/noire_card"
-            android:textSize="12sp"
-            android:layout_marginBottom="6dp"/>
+            android:textColor="@color/noire_on_surface_variant"
+            android:textSize="15sp" />
 
-        <Button
-            android:id="@+id/btnSettings"
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/navSettings"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_noire_rail_item"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center_vertical"
+            android:nextFocusRight="@+id/contentContainer"
+            android:paddingStart="18dp"
+            android:paddingEnd="16dp"
             android:text="Settings"
-            android:textColor="@color/noire_white"
-            android:backgroundTint="@color/noire_card"
-            android:textSize="12sp"/>
+            android:textColor="@color/noire_on_surface_variant"
+            android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Content Area -->
-    <RelativeLayout
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/noire_divider_subtle" />
+
+    <FrameLayout
+        android:id="@+id/contentContainer"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:padding="32dp">
-
-        <TextView
-            android:id="@+id/titleView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Welcome to Vagabound"
-            android:textColor="@color/noire_white"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="16dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/titleView"
-            android:text="Select Live TV from the rail to launch custom NostalgiaTV channels, or browse your Jellyfin library."
-            android:textColor="@color/noire_muted"
-            android:textSize="16sp"/>
-
-    </RelativeLayout>
-
+        android:background="@color/noire_bg_lowest" />
 </LinearLayout>

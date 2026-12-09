@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="tv_page_margin">48dp</dimen>
+    <dimen name="tv_overscan_horizontal">48dp</dimen>
+    <dimen name="tv_overscan_vertical">24dp</dimen>
+    <dimen name="noire_rail_width">216dp</dimen>
+
+    <dimen name="noire_radius_sm">6dp</dimen>
+    <dimen name="noire_radius_md">12dp</dimen>
+    <dimen name="noire_radius_lg">16dp</dimen>
+    <dimen name="noire_radius_pill">999dp</dimen>
+
+    <dimen name="noire_continue_width">252dp</dimen>
+    <dimen name="noire_continue_height">142dp</dimen>
+    <dimen name="noire_poster_width">164dp</dimen>
+    <dimen name="noire_poster_height">246dp</dimen>
+    <dimen name="noire_gutter_md">16dp</dimen>
+    <dimen name="noire_gutter_lg">24dp</dimen>
+</resources>

@@ -17,71 +17,120 @@ public final class JellyfinRepository {
         this.userId = userId;
     }
 
-    private HttpURLConnection get(String path) throws Exception {
+    public String getBaseUrl() { return baseUrl; }
+
+    private HttpURLConnection request(String method, String path, JSONObject jsonBody) throws Exception {
         URL url = new URL(baseUrl + path);
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
-        c.setRequestMethod("GET");
-        c.setConnectTimeout(8000);
-        c.setReadTimeout(15000);
+        c.setRequestMethod(method);
+        c.setConnectTimeout(6000);
+        c.setReadTimeout(12000);
         c.setRequestProperty("X-Emby-Token", accessToken);
+        if (jsonBody != null) {
+            c.setRequestProperty("Content-Type", "application/json");
+            c.setDoOutput(true);
+            try (OutputStream os = c.getOutputStream()) {
+                os.write(jsonBody.toString().getBytes("UTF-8"));
+            }
+        }
         return c;
     }
 
-    private HttpURLConnection post(String path, JSONObject json) throws Exception {
-        URL url = new URL(baseUrl + path);
-        HttpURLConnection c = (HttpURLConnection) url.openConnection();
-        c.setRequestMethod("POST");
-        c.setConnectTimeout(8000);
-        c.setReadTimeout(15000);
-        c.setRequestProperty("X-Emby-Token", accessToken);
-        c.setRequestProperty("Content-Type", "application/json");
-        c.setDoOutput(true);
-        try (OutputStream os = c.getOutputStream()) {
-            os.write(json.toString().getBytes("UTF-8"));
+    private String readResponse(HttpURLConnection c) throws Exception {
+        int code = c.getResponseCode();
+        if (code < 200 || code >= 300) throw new IOException("Jellyfin HTTP " + code);
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line);
+            return sb.toString();
         }
-        return c;
+    }
+
+    private List<JSONObject> parseItemsArray(String raw) throws Exception {
+        List<JSONObject> list = new ArrayList<>();
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) return list;
+        JSONArray items = trimmed.startsWith("[")
+                ? new JSONArray(trimmed)
+                : new JSONObject(trimmed).optJSONArray("Items");
+        if (items != null) {
+            for (int i = 0; i < items.length(); i++) {
+                list.add(items.getJSONObject(i));
+            }
+        }
+        return list;
     }
 
     public List<JSONObject> getViews() throws Exception {
-        HttpURLConnection c = get("/Users/" + userId + "/Views");
-        if (c.getResponseCode() != 200) throw new IOException("Failed views HTTP " + c.getResponseCode());
-        BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-        StringBuilder sb = new StringBuilder();
-        String line;
-        while ((line = r.readLine()) != null) sb.append(line);
-        r.close();
-        JSONObject json = new JSONObject(sb.toString());
-        JSONArray items = json.optJSONArray("Items");
-        List<JSONObject> list = new ArrayList<>();
-        if (items != null) {
-            for (int i = 0; i < items.length(); i++) {
-                list.add(items.getJSONObject(i));
-            }
-        }
-        return list;
+        return parseItemsArray(readResponse(request("GET", "/Users/" + userId + "/Views", null)));
     }
 
     public List<JSONObject> getItems(String parentId, String includeTypes) throws Exception {
-        String path = "/Items?Recursive=true";
+        String path = "/Users/" + URLEncoder.encode(userId, "UTF-8") + "/Items?Recursive=true";
         if (parentId != null && !parentId.isEmpty()) path += "&ParentId=" + URLEncoder.encode(parentId, "UTF-8");
         if (includeTypes != null && !includeTypes.isEmpty()) path += "&IncludeItemTypes=" + URLEncoder.encode(includeTypes, "UTF-8");
-        path += "&Fields=MediaSources,Overview,Genres,People,ProductionYear";
-        HttpURLConnection c = get(path);
-        if (c.getResponseCode() != 200) throw new IOException("Failed items HTTP " + c.getResponseCode());
-        BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-        StringBuilder sb = new StringBuilder();
-        String line;
-        while ((line = r.readLine()) != null) sb.append(line);
-        r.close();
-        JSONObject json = new JSONObject(sb.toString());
-        JSONArray items = json.optJSONArray("Items");
-        List<JSONObject> list = new ArrayList<>();
-        if (items != null) {
-            for (int i = 0; i < items.length(); i++) {
-                list.add(items.getJSONObject(i));
-            }
-        }
-        return list;
+        path += "&SortBy=SortName&SortOrder=Ascending&Fields=MediaSources,Overview,Genres,People,ProductionYear,UserData,CommunityRating,OfficialRating,RunTimeTicks";
+        return parseItemsArray(readResponse(request("GET", path, null)));
+    }
+
+    public List<JSONObject> getResumeItems(int limit) throws Exception {
+        String path = "/Users/" + URLEncoder.encode(userId, "UTF-8")
+                + "/Items/Resume?Limit=" + limit
+                + "&Recursive=true&MediaTypes=Video"
+                + "&Fields=MediaSources,Overview,Genres,ProductionYear,UserData,SeriesName,ParentIndexNumber,IndexNumber,RunTimeTicks";
+        return parseItemsArray(readResponse(request("GET", path, null)));
+    }
+
+    public List<JSONObject> getLatestItems(String includeTypes, int limit) throws Exception {
+        String path = "/Users/" + URLEncoder.encode(userId, "UTF-8")
+                + "/Items/Latest?Limit=" + limit
+                + "&IncludeItemTypes=" + URLEncoder.encode(includeTypes, "UTF-8")
+                + "&Fields=MediaSources,Overview,Genres,ProductionYear,UserData,CommunityRating,OfficialRating,RunTimeTicks";
+        return parseItemsArray(readResponse(request("GET", path, null)));
+    }
+
+    public List<JSONObject> getFavoriteItems() throws Exception {
+        String path = "/Users/" + URLEncoder.encode(userId, "UTF-8")
+                + "/Items?Recursive=true&Filters=IsFavorite&IncludeItemTypes=Movie,Series"
+                + "&Fields=MediaSources,Overview,Genres,ProductionYear,UserData,CommunityRating,OfficialRating,RunTimeTicks";
+        return parseItemsArray(readResponse(request("GET", path, null)));
+    }
+
+    public List<JSONObject> searchItems(String searchTerm) throws Exception {
+        String path = "/Users/" + URLEncoder.encode(userId, "UTF-8")
+                + "/Items?Recursive=true&IncludeItemTypes=Movie,Series"
+                + "&SearchTerm=" + URLEncoder.encode(searchTerm, "UTF-8")
+                + "&Limit=24&Fields=MediaSources,Overview,Genres,ProductionYear,UserData,CommunityRating,OfficialRating,RunTimeTicks";
+        return parseItemsArray(readResponse(request("GET", path, null)));
+    }
+
+    public JSONObject getItemDetail(String itemId) throws Exception {
+        String path = "/Users/" + URLEncoder.encode(userId, "UTF-8")
+                + "/Items/" + URLEncoder.encode(itemId, "UTF-8");
+        return new JSONObject(readResponse(request("GET", path, null)));
+    }
+
+    public List<JSONObject> getSeasons(String seriesId) throws Exception {
+        String path = "/Shows/" + URLEncoder.encode(seriesId, "UTF-8")
+                + "/Seasons?UserId=" + URLEncoder.encode(userId, "UTF-8");
+        return parseItemsArray(readResponse(request("GET", path, null)));
+    }
+
+    public List<JSONObject> getEpisodes(String seriesId, String seasonId) throws Exception {
+        String path = "/Shows/" + URLEncoder.encode(seriesId, "UTF-8")
+                + "/Episodes?UserId=" + URLEncoder.encode(userId, "UTF-8")
+                + "&SeasonId=" + URLEncoder.encode(seasonId, "UTF-8")
+                + "&Fields=Overview,UserData,MediaSources,RunTimeTicks";
+        return parseItemsArray(readResponse(request("GET", path, null)));
+    }
+
+    public boolean setFavorite(String itemId, boolean favorite) throws Exception {
+        String path = "/Users/" + URLEncoder.encode(userId, "UTF-8")
+                + "/FavoriteItems/" + URLEncoder.encode(itemId, "UTF-8");
+        HttpURLConnection c = request(favorite ? "POST" : "DELETE", path, null);
+        int code = c.getResponseCode();
+        return code >= 200 && code < 300;
     }
 
     public JSONObject getPlaybackInfo(String itemId) throws Exception {
@@ -119,23 +168,25 @@ public final class JellyfinRepository {
             throw new IOException(e);
         }
 
-        HttpURLConnection c = post("/Items/" + itemId + "/PlaybackInfo", req);
-        if (c.getResponseCode() != 200) throw new IOException("Failed PlaybackInfo HTTP " + c.getResponseCode());
-        BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-        StringBuilder sb = new StringBuilder();
-        String line;
-        while ((line = r.readLine()) != null) sb.append(line);
-        r.close();
-        return new JSONObject(sb.toString());
+        return new JSONObject(readResponse(request("POST", "/Items/" + itemId + "/PlaybackInfo", req)));
+    }
+
+    public String getDirectStreamUrl(String itemId) {
+        return baseUrl + "/Videos/" + itemId + "/stream?Static=true&api_key=" + accessToken;
     }
 
     public String getImageUrl(String itemId, String tag) {
         if (tag == null || tag.isEmpty()) return null;
-        return baseUrl + "/Items/" + itemId + "/Images/Primary?tag=" + tag + "&maxWidth=800";
+        return baseUrl + "/Items/" + itemId + "/Images/Primary?tag=" + tag + "&maxWidth=480&quality=85";
     }
 
     public String getBackdropUrl(String itemId, String tag) {
         if (tag == null || tag.isEmpty()) return null;
-        return baseUrl + "/Items/" + itemId + "/Images/Backdrop?tag=" + tag + "&maxWidth=1920";
+        return baseUrl + "/Items/" + itemId + "/Images/Backdrop?tag=" + tag + "&maxWidth=1280&quality=85";
+    }
+
+    public String getThumbUrl(String itemId, String tag) {
+        if (tag == null || tag.isEmpty()) return null;
+        return baseUrl + "/Items/" + itemId + "/Images/Thumb?tag=" + tag + "&maxWidth=640&quality=85";
     }
 }

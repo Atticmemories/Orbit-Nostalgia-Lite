@@ -1,39 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.vagabound"
     xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
-    <uses-feature android:name="android.software.leanback" android:required="false"/>
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
 
     <application
-        android:name="androidx.multidex.MultiDexApplication"
+        android:allowBackup="true"
         android:label="Vagabound"
-        android:theme="@style/Theme.Noire"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Vagabound"
         android:usesCleartextTraffic="true"
-        android:allowBackup="false"
-        android:icon="@drawable/tv_icon"
-        android:banner="@drawable/tv_banner"
-        tools:replace="android:label,android:theme,android:icon,android:banner">
+        tools:replace="android:allowBackup,android:label,android:theme">
 
         <activity
-            android:name="com.vagabound.ui.MainActivity"
+            android:name=".ui.MainActivity"
             android:exported="true"
-            android:screenOrientation="landscape"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize">
+            android:screenOrientation="landscape">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <activity android:name="com.vagabound.ui.HomeActivity" android:exported="false" android:screenOrientation="landscape"/>
-        <activity android:name="com.vagabound.ui.BrowseActivity" android:exported="false" android:screenOrientation="landscape"/>
-        <activity android:name="com.vagabound.ui.SearchActivity" android:exported="false" android:screenOrientation="landscape"/>
-        <activity android:name="com.vagabound.ui.SettingsActivity" android:exported="false" android:screenOrientation="landscape"/>
-        <activity android:name="com.vagabound.ui.MyListActivity" android:exported="false" android:screenOrientation="landscape"/>
-        <activity android:name="com.vagabound.ui.DetailActivity" android:exported="false" android:screenOrientation="landscape"/>
-        <activity android:name="com.vagabound.player.VodPlayerActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|orientation|screenSize"/>
+        <activity
+            android:name=".ui.QuickConnectActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".ui.BrowseActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".ui.DetailActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".ui.SearchActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".ui.MyListActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".ui.DiagnosticActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".player.VodPlayerActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
 
     </application>
 </manifest>

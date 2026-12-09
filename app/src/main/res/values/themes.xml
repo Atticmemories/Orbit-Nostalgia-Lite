@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Noire" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="colorPrimary">@color/noire_amber</item>
-        <item name="colorPrimaryDark">@color/noire_bg</item>
-        <item name="colorAccent">@color/noire_amber</item>
-        <item name="android:windowBackground">@color/noire_bg</item>
+    <style name="Theme.Vagabound" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/noire_bg_lowest</item>
+        <item name="android:colorBackground">@color/noire_bg_lowest</item>
+        <item name="android:textColorPrimary">@color/noire_on_surface</item>
+        <item name="android:textColorSecondary">@color/noire_on_surface_variant</item>
+        <item name="colorAccent">@color/noire_brand_white</item>
+        <item name="android:windowOverscan">true</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
 </resources>
