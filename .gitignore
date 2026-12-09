@@ -20,3 +20,7 @@ local.properties
 Vagabound-Source.zip
 *.zip
 screenshots/
+Vagabound-Operations/
+Vagabound-Reference/
+memory/
+docs/
